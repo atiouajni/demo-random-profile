@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SuperHero Info</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2em;
+        }
+        img {
+            max-width: 200px;
+            margin-bottom: 1em;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 1em;
+            border-radius: 5px;
+        }
+        .hero-container {
+            border: 1px solid #ddd;
+            padding: 1em;
+            border-radius: 5px;
+            margin-bottom: 2em;
+        }
+    </style>
+</head>
+<body>
+    <h1>SuperHero Info</h1>
+    
+    <div id="hero" class="hero-container">
+        Loading...
+    </div>
+
+    <script>
+    	const params = new URLSearchParams(window.location.search);
+    	const heroId = params.get("id");
+    
+        // URL de ton endpoint Camel
+        const url = '/superhero?id='+heroId;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                const heroDiv = document.getElementById('hero');
+                
+                // Construction du HTML
+                heroDiv.innerHTML = `
+                    <h2>${data.name}</h2>
+                    <!-- <img src="/image-proxy?url=${data.image.url}"  alt="${data.name}">-->
+                    <p><strong>Identifier:</strong> ${data.id || 'N/A'}</p>
+                    <p><strong>Full Name:</strong> ${data.biography['full-name'] || 'N/A'}</p>
+                    <p><strong>Alter egos:</strong> ${data.biography['alter-egos']}</p>
+                    <p><strong>Publisher:</strong> ${data.biography['publisher']}</p>
+                    <p><strong>Occupation:</strong> ${data.work.occupation}</p>
+                    <p><strong>Base:</strong> ${data.work.base}</p>
+                    <h3>Powerstats</h3>
+                    <pre>${JSON.stringify(data.powerstats, null, 2)}</pre>
+                    <h3>Appearance</h3>
+                    <pre>${JSON.stringify(data.appearance, null, 2)}</pre>
+                    <h3>Connections</h3>
+                    <pre>${JSON.stringify(data.connections, null, 2)}</pre>
+                `;
+            })
+            .catch(err => {
+                document.getElementById('hero').innerHTML = `Error loading hero: ${err}`;
+                console.error(err);
+            });
+    </script>
+</body>
+</html>
